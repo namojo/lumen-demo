@@ -45,7 +45,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .nav{display:flex;gap:26px;font-size:14px;color:var(--mute);margin:0 auto}
 .nav a{color:inherit;text-decoration:none;cursor:pointer}.nav a.on{color:var(--txt);font-weight:700}
 .top-r{display:flex;gap:10px;align-items:center}
-.hero-info{position:absolute;left:56px;top:15vh;max-width:560px;z-index:3}
+.hero-info{position:absolute;left:56px;top:15vh;max-width:560px;z-index:4}
 .kicker{font-size:11px;letter-spacing:.3em;color:var(--accent2);font-weight:700;display:flex;align-items:center;gap:8px}
 .kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .hero-title{font-size:clamp(40px,7.2vw,104px);font-weight:200;letter-spacing:.28em;line-height:1;margin:18px 0 6px;text-shadow:0 6px 40px rgba(0,0,0,.4);white-space:nowrap}
@@ -57,15 +57,25 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .d-info .src{display:inline-block;margin-top:12px;font-size:11px;color:var(--mute)}
 .credit{position:absolute;right:40px;bottom:8px;font-size:10px;color:var(--dim);z-index:3}.credit a{color:inherit}
 .hero-syn{color:#cfc4bd;font-size:14px;line-height:1.7;margin-bottom:24px;max-width:460px}
+/* 화면 높이가 낮을 때 단계적으로 줄여서 버튼과 포스터가 겹치지 않게 */
+#home.fit1 .hero-info{top:12vh}#home.fit1 .hero-title{font-size:clamp(34px,5vw,72px);margin:12px 0 4px}#home.fit1 .hero-sub{margin-bottom:16px}
+#home.fit1 .hero-syn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:16px}
+#home.fit1{--cw:120px;--cwon:156px}
+#home.fit2 .hero-info{top:92px}#home.fit2 .hero-title{font-size:clamp(30px,4vw,56px);margin:10px 0 4px}#home.fit2 .hero-sub{margin-bottom:12px}#home.fit2 .hero-syn{display:none}
+#home.fit2{--cw:96px;--cwon:124px}
+#home.fit3 .hero-info{top:76px}#home.fit3 .hero-box{display:none}#home.fit3 .hero-meta{font-size:13px;margin-bottom:10px}#home.fit3 .hero-meta b{font-size:16px}
+#home.fit3{--cw:76px;--cwon:100px}
+#home.fit3 .hero-sub{display:none}#home.fit3 .hero-title{font-size:clamp(28px,3.4vw,44px);margin:8px 0 12px}#home.fit3 .carousel-wrap{bottom:58px}
 .hero-actions{display:flex;gap:10px;align-items:center}
 .fade-swap{animation:fadeUp .6s var(--ease)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-.carousel-wrap{position:absolute;left:0;right:0;bottom:70px;height:300px;z-index:3;overflow:visible}
+#home{--cw:150px;--cwon:196px}
+.carousel-wrap{position:absolute;left:0;right:0;bottom:70px;height:300px;z-index:3;overflow:visible;pointer-events:none}
 .carousel{position:absolute;left:50%;bottom:0;display:flex;align-items:flex-end;gap:18px;transition:transform .7s var(--ease)}
-.card{flex:none;width:150px;aspect-ratio:2/3;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 18px 40px rgba(0,0,0,.55);transition:width .6s var(--ease),transform .6s var(--ease),opacity .4s,filter .4s;opacity:.62;filter:saturate(.75);position:relative;cursor:pointer}
+.card{pointer-events:auto;flex:none;width:var(--cw);aspect-ratio:2/3;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 18px 40px rgba(0,0,0,.55);transition:width .6s var(--ease),transform .6s var(--ease),opacity .4s,filter .4s;opacity:.62;filter:saturate(.75);position:relative;cursor:pointer}
 .card:hover{opacity:.9}
-.card.on{width:196px;opacity:1;filter:none;transform:translateY(-14px);outline:2px solid rgba(255,255,255,.9);outline-offset:4px}
+.card.on{width:var(--cwon);opacity:1;filter:none;transform:translateY(-14px);outline:2px solid rgba(255,255,255,.9);outline-offset:4px}
 .card .tag{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);padding:5px 10px;border-radius:999px;opacity:0;transition:opacity .4s}
 .card.on .tag{opacity:1}
 .car-foot{position:absolute;left:56px;right:40px;bottom:24px;display:flex;align-items:center;gap:18px;z-index:3;font-size:12px;color:var(--mute)}
@@ -262,7 +272,9 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .hero-info{text-shadow:0 1px 10px rgba(0,0,0,.6)}
   .d-poster{width:92px}.d-info h2{font-size:18px;line-height:1.35;word-break:keep-all}.d-info .en{letter-spacing:.12em}
   .carousel-wrap{bottom:56px;height:230px}
-  .card{width:96px}.card.on{width:132px}
+  #home{--cw:96px;--cwon:132px}
+  #home.fit1{--cw:86px;--cwon:116px}#home.fit2{--cw:76px;--cwon:102px}#home.fit3{--cw:64px;--cwon:86px}
+  #home.fit1 .hero-info,#home.fit2 .hero-info{top:84px}#home.fit3 .hero-info{top:72px}#home.fit2 .hero-title,#home.fit3 .hero-title{font-size:32px}
   .car-foot{left:20px;right:20px}
   .b-head{padding:0 14px;gap:10px}.steps{display:none}.b-head .ttl span{display:none}
   .b-head .right{margin-left:auto}
@@ -433,10 +445,26 @@ function renderHome(first){
   const car=$('#carousel');
   if(first)car.innerHTML=MOVIES.map((mm,i)=>`<div class="card" data-i="${i}" style="background-image:${POSTER[i]}"><span class="tag">${mm.tag}</span></div>`).join('');
   car.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('on',i===S.m));
-  requestAnimationFrame(()=>{const cards=[...car.children];let off=0;for(let i=0;i<S.m;i++)off+=(i===S.m?196:150)+18;car.style.transform=`translateX(${-off-98}px)`;if(innerWidth<=860){off=0;for(let i=0;i<S.m;i++)off+=96+18;car.style.transform=`translateX(${-off-66}px)`}});
+  requestAnimationFrame(fitHero);
   $('#count').textContent=`${pad(S.m+1)} / ${pad(MOVIES.length)}`;
   $('#prog').style.cssText=`width:${100/MOVIES.length}%;left:${S.m*100/MOVIES.length}%`;
 }
+/* 버튼 아래쪽이 가장 큰 포스터 위쪽보다 위에 오도록, 필요한 만큼만 화면을 줄여요 */
+function fitHero(){
+  const home=$('#home'), car=$('#carousel'), wrap=$('.carousel-wrap'), act=$('#heroInfo .hero-actions');
+  let lvl=0;
+  for(;lvl<=3;lvl++){
+    home.classList.remove('fit1','fit2','fit3'); if(lvl)home.classList.add('fit'+lvl);
+    if(!act)break;
+    const cs=getComputedStyle(home), cwon=parseFloat(cs.getPropertyValue('--cwon'));
+    const cardTop=wrap.getBoundingClientRect().bottom-cwon*1.5-14-40;
+    const fs=act.closest('.fade-swap'), shift=fs?new DOMMatrix(getComputedStyle(fs).transform).m42:0;
+    if(act.getBoundingClientRect().bottom-shift+10<=cardTop)break;
+  }
+  const cs=getComputedStyle(home), cw=parseFloat(cs.getPropertyValue('--cw')), cwon=parseFloat(cs.getPropertyValue('--cwon'));
+  car.style.transform=`translateX(${-S.m*(cw+18)-cwon/2}px)`;
+}
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitHero,80)});
 function selectMovie(i){S.m=(i+MOVIES.length)%MOVIES.length;renderHome()}
 $('#carousel').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;i===S.m?openDetail():selectMovie(i)});
 $('#prevM').onclick=()=>selectMovie(S.m-1);$('#nextM').onclick=()=>selectMovie(S.m+1);
