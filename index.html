@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LUMEN · 영화 예매 데모</title>
+<meta name="description" content="듄: 파트 3와 최신 상영작으로 만든 영화 예매 앱 콘셉트 데모. 시간 다이얼, 3D 좌석 시야, 모바일 티켓까지 체험해 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LUMEN · 영화 예매 데모">
+<meta property="og:description" content="시간 다이얼로 상영 시간을 고르고, 3D 상영관에서 내 자리 시야를 미리 보는 영화 예매 콘셉트 데모예요.">
+<meta name="twitter:card" content="summary">
+<style>
+:root{
+  --bg:#0b0807;--panel:rgba(22,17,15,.86);--panel2:#1b1512;--line:rgba(255,255,255,.09);
+  --txt:#f6eee8;--mute:#a1958e;--dim:#6f645e;--accent:#ff5a2c;--accent2:#ff8a4c;--gold:#ffc24a;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.hidden{display:none!important}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .2s,background .2s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 24px rgba(255,90,44,.35)}
+.btn.primary:hover{background:#ff6b40}
+.btn.primary:disabled{background:#3a2c26;color:#7d6e66;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.btn.ghost:hover{background:rgba(255,255,255,.13)}
+.icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background .2s}
+.icon:hover{background:rgba(255,255,255,.14)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;background:var(--gold);color:#1a1000;font-size:11px;font-weight:800}
+.badge.r15{background:#ff9a3c}.badge.r19{background:#ff3b3b;color:#fff}.badge.all{background:#3ccf7a}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12px;color:var(--mute)}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- HOME ---------- */
+#home{position:fixed;inset:0;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center 35%;transition:opacity .8s var(--ease),transform 8s linear;transform:scale(1.06)}
+.hero-bg.on{transform:scale(1)}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,8,7,.92) 0%,rgba(11,8,7,.55) 38%,rgba(11,8,7,0) 70%),linear-gradient(0deg,rgba(11,8,7,1) 4%,rgba(11,8,7,.6) 34%,rgba(11,8,7,0) 60%),linear-gradient(180deg,rgba(11,8,7,.7),rgba(11,8,7,0) 18%)}
+.top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:36px;padding:22px 40px;z-index:5}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.14em;font-size:17px}
+.logo i{width:20px;height:20px;border-radius:6px;background:conic-gradient(from 200deg,var(--accent),var(--gold),var(--accent));display:block;position:relative}
+.logo i:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
+.nav{display:flex;gap:26px;font-size:14px;color:var(--mute);margin:0 auto}
+.nav a{color:inherit;text-decoration:none;cursor:pointer}.nav a.on{color:var(--txt);font-weight:700}
+.top-r{display:flex;gap:10px;align-items:center}
+.hero-info{position:absolute;left:56px;top:15vh;max-width:560px;z-index:3}
+.kicker{font-size:11px;letter-spacing:.3em;color:var(--accent2);font-weight:700;display:flex;align-items:center;gap:8px}
+.kicker:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.hero-title{font-size:clamp(40px,7.2vw,104px);font-weight:200;letter-spacing:.28em;line-height:1;margin:18px 0 6px;text-shadow:0 6px 40px rgba(0,0,0,.4);white-space:nowrap}
+.hero-sub{font-size:11px;letter-spacing:.6em;color:var(--mute);margin-bottom:26px;padding-left:4px}
+.hero-meta{display:flex;align-items:center;gap:10px;font-size:15px;margin-bottom:12px;flex-wrap:wrap}
+.hero-meta b{font-size:18px}
+.hero-meta .sep{color:var(--dim)}
+.hero-box{display:inline-block;font-size:12px;color:#ffd9c7;background:rgba(255,90,44,.14);border:1px solid rgba(255,90,44,.35);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+.d-info .src{display:inline-block;margin-top:12px;font-size:11px;color:var(--mute)}
+.credit{position:absolute;right:40px;bottom:8px;font-size:10px;color:var(--dim);z-index:3}.credit a{color:inherit}
+.hero-syn{color:#cfc4bd;font-size:14px;line-height:1.7;margin-bottom:24px;max-width:460px}
+.hero-actions{display:flex;gap:10px;align-items:center}
+.fade-swap{animation:fadeUp .6s var(--ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.carousel-wrap{position:absolute;left:0;right:0;bottom:70px;height:300px;z-index:3;overflow:visible}
+.carousel{position:absolute;left:50%;bottom:0;display:flex;align-items:flex-end;gap:18px;transition:transform .7s var(--ease)}
+.card{flex:none;width:150px;aspect-ratio:2/3;border-radius:12px;background-size:cover;background-position:center;box-shadow:0 18px 40px rgba(0,0,0,.55);transition:width .6s var(--ease),transform .6s var(--ease),opacity .4s,filter .4s;opacity:.62;filter:saturate(.75);position:relative;cursor:pointer}
+.card:hover{opacity:.9}
+.card.on{width:196px;opacity:1;filter:none;transform:translateY(-14px);outline:2px solid rgba(255,255,255,.9);outline-offset:4px}
+.card .tag{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);padding:5px 10px;border-radius:999px;opacity:0;transition:opacity .4s}
+.card.on .tag{opacity:1}
+.car-foot{position:absolute;left:56px;right:40px;bottom:24px;display:flex;align-items:center;gap:18px;z-index:3;font-size:12px;color:var(--mute)}
+.prog{flex:1;height:2px;background:rgba(255,255,255,.12);border-radius:2px;position:relative;overflow:hidden}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);transition:width .6s var(--ease),left .6s var(--ease)}
+.car-foot .count{color:var(--txt);font-variant-numeric:tabular-nums}
+
+/* ---------- DETAIL MODAL ---------- */
+.overlay{position:fixed;inset:0;background:rgba(5,3,2,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:20;display:grid;place-items:center;animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+.detail{width:min(620px,92vw);border-radius:22px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.7);animation:pop .5s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.d-banner{height:190px;background-size:cover;background-position:center 40%;position:relative}
+.d-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--panel2),rgba(27,21,18,0) 70%)}
+.d-play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);display:grid;place-items:center;z-index:2;border:1px solid rgba(255,255,255,.3)}
+.d-close{position:absolute;right:14px;top:14px;z-index:3}
+.d-body{display:flex;gap:24px;padding:0 28px 26px;margin-top:-90px;position:relative;z-index:2}
+.d-poster{flex:none;width:150px;aspect-ratio:2/3;border-radius:12px;background-size:cover;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.d-info{padding-top:86px;flex:1;min-width:0}
+.d-info h2{font-size:24px;font-weight:800}
+.d-info .en{font-size:11px;letter-spacing:.25em;color:var(--mute);margin:4px 0 12px}
+.d-info .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:#d8cdc6;margin-bottom:14px;flex-wrap:wrap}
+.d-info p{font-size:13px;line-height:1.75;color:#c9beb7;margin-bottom:14px}
+.d-info dl{display:grid;grid-template-columns:44px 1fr;gap:5px 10px;font-size:12px}
+.d-info dt{color:var(--dim)}.d-info dd{color:#cfc4bd}
+.d-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 28px 24px;border-top:1px solid var(--line)}
+
+/* ---------- BOOKING ---------- */
+#book{position:fixed;inset:0;z-index:30;background:#0a0706;animation:fade .4s}
+.b-head{position:absolute;left:0;right:0;top:0;height:76px;display:flex;align-items:center;gap:14px;padding:0 28px;z-index:10;background:linear-gradient(180deg,rgba(10,7,6,.85),rgba(10,7,6,0))}
+.b-head .mini{width:30px;height:44px;border-radius:5px;background-size:cover}
+.b-head .ttl{display:flex;flex-direction:column;gap:3px}
+.b-head .ttl b{font-size:16px;display:flex;gap:8px;align-items:center}
+.b-head .ttl span{font-size:12px;color:var(--mute)}
+.steps{margin:0 auto;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--dim)}
+.steps span{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px}
+.steps span i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;border:1px solid currentColor}
+.steps span.on{color:#fff;background:rgba(255,90,44,.18)}
+.steps span.on i{background:var(--accent);border-color:var(--accent)}
+.steps span.done{color:var(--mute)}
+.b-head .right{display:flex;gap:10px}
+.step{position:absolute;inset:0}
+
+/* time step */
+.tbg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .9s var(--ease)}
+.tshade{position:absolute;inset:0;background:radial-gradient(ellipse at 72% 50%,rgba(10,7,6,.15),rgba(10,7,6,.7) 70%),linear-gradient(90deg,rgba(10,7,6,.85),rgba(10,7,6,.1) 55%)}
+.dates{position:absolute;left:56px;top:110px;z-index:3}
+.dates .mh{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:14px}
+.dates .mh span{font-size:11px;color:var(--mute);font-weight:500}
+.dates .row{display:flex;gap:8px}
+.day{width:50px;height:62px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(0,0,0,.35);border:1px solid var(--line);backdrop-filter:blur(6px);transition:.25s;position:relative}
+.day small{font-size:10px;color:var(--mute)}
+.day b{font-size:18px;font-weight:700}
+.day.sun b{color:#ff7c6a}.day.sat b{color:#7fb4ff}
+.day:hover{background:rgba(255,255,255,.1)}
+.day.on{background:#fff;color:#1a1210}.day.on small{color:#6c5f58}.day.on b{color:#1a1210}
+.day.on:after{content:"";position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.theater{position:absolute;left:56px;bottom:64px;z-index:3;max-width:440px}
+.theater .kicker{letter-spacing:.22em}
+.theater h1{font-size:clamp(34px,4.6vw,58px);font-weight:800;margin:10px 0 10px;letter-spacing:-.01em}
+.theater p{color:#cfc4bd;font-size:15px;margin-bottom:20px}
+.theater .facts{display:flex;gap:14px;font-size:13px;color:#e4d9d2;margin-bottom:26px}
+.theater .facts span+span:before{content:"";display:inline-block;width:1px;height:11px;background:var(--dim);margin-right:14px;vertical-align:-1px}
+.dial-wrap{position:absolute;right:7vw;top:50%;transform:translateY(-46%);z-index:3}
+.dial{--D:min(500px,70vh,86vw);width:var(--D);height:var(--D);position:relative;touch-action:none;user-select:none}
+.dial svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dial .ctr{position:absolute;inset:22%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.dial .ctr .lab{font-size:13px;color:#e8dcd4;display:flex;align-items:center;gap:6px}
+.dial .ctr .lab:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.dial .ctr .big{font-size:calc(var(--D)*.17);font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.dial .ctr .end{font-size:17px;color:#e4d9d2;margin-bottom:18px}
+.dial .ctr .nav2{display:flex;align-items:center;gap:14px;pointer-events:auto;font-size:13px;font-variant-numeric:tabular-nums}
+.dial .ctr .nav2 .icon{width:34px;height:34px}
+.dial .ctr .nav2 b{color:#fff}.dial .ctr .nav2 span{color:var(--mute)}
+.slot{position:absolute;transform:translate(-50%,-50%);min-width:88px;padding:8px 12px;border-radius:999px;background:rgba(18,13,11,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);text-align:center;transition:background .3s,transform .3s,border-color .3s;z-index:2}
+.slot b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.slot small{display:block;font-size:10px;color:var(--mute);margin-top:1px}
+.slot:hover{border-color:rgba(255,255,255,.35)}
+.slot.on{background:var(--accent);border-color:var(--accent);transform:translate(-50%,-50%) scale(1.12);box-shadow:0 10px 30px rgba(255,90,44,.45)}
+.slot.on small{color:#ffe3d6}
+.slot.soldout{opacity:.45}
+.hint{text-align:center;font-size:12px;color:var(--mute);margin-top:10px;display:flex;justify-content:center;gap:6px;align-items:center}
+.wedge{transition:transform .55s var(--ease);transform-origin:50% 50%}
+
+/* seat step */
+.stage{position:absolute;left:0;right:0;top:0;height:60%;perspective:620px;perspective-origin:50% 50%;overflow:hidden;overflow:clip;background:radial-gradient(ellipse at 50% 20%,#2a1a14 0%,#0d0807 60%)}
+.scene{position:absolute;inset:0;perspective:620px;perspective-origin:50% 50%;overflow:hidden;overflow:clip;z-index:0;isolation:isolate}
+.room{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform 1.05s var(--ease)}
+.room *{position:absolute;transform-style:preserve-3d;backface-visibility:visible}
+.p-wall{background:linear-gradient(180deg,#1b110d,#140c09 60%,#0f0907)}
+.p-screen{background-size:cover;background-position:center;border-radius:4px;box-shadow:0 0 120px 30px rgba(255,170,120,.22),0 0 0 3px #2a1d17}
+.p-screen:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.15))}
+.p-side{background:repeating-linear-gradient(90deg,#20140f 0 2px,#2a1a13 2px 86px,#1a100c 86px 90px)}
+.p-side .lamp{width:16px;height:6px;left:37px;top:330px;border-radius:3px;background:#ffb27a;box-shadow:0 0 24px 8px rgba(255,150,90,.55)}
+.p-floor{background:linear-gradient(0deg,#120b08,#1c120d)}
+.p-floor.front{background:radial-gradient(ellipse at 50% 0%,rgba(255,150,100,.18),rgba(0,0,0,0) 60%),#140c09}
+.p-riser{background:#0c0605}
+.p-riser .led{left:0;right:0;top:6px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,170,90,.7) 0 6px,transparent 6px 64px)}
+.p-seat{border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#5a2a20,#3a1712 70%,#2a100c);box-shadow:inset 0 2px 0 rgba(255,255,255,.12);display:grid;place-items:center;font-size:13px;font-weight:800;color:rgba(255,255,255,0);transition:background .3s,color .3s,box-shadow .3s;cursor:pointer}
+.p-seat.sold{background:linear-gradient(180deg,#2e2522,#1e1715);}
+.p-seat.mine{background:linear-gradient(180deg,#ff7a45,#e3471d);box-shadow:0 0 30px rgba(255,100,50,.7)}
+.room.ov .p-seat{color:rgba(255,255,255,.85)}
+.room.ov .p-seat.sold{color:rgba(255,255,255,.3)}
+.room .hid{display:none}
+.seat-hud{position:absolute;left:28px;bottom:22px;z-index:4;display:flex;align-items:flex-end;gap:12px;pointer-events:none}
+.seat-hud .lbl{font-size:54px;font-weight:800;line-height:.9;letter-spacing:-.02em}
+.seat-hud .sub{font-size:12px;color:#e2d6cf;margin-bottom:4px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.seat-hud .sub .chip{height:24px;font-size:11px;color:#fff;background:rgba(255,90,44,.25);border-color:rgba(255,90,44,.5)}
+.stage-tools{position:absolute;right:24px;bottom:22px;z-index:4;display:flex;gap:8px}
+.stage-tip{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;font-size:12px;color:#e8dcd4;background:rgba(10,7,6,.7);border:1px solid var(--line);padding:8px 14px;border-radius:999px;backdrop-filter:blur(8px);white-space:nowrap}
+.stage-tip b{color:var(--accent2);margin-right:8px}
+.panel{position:absolute;left:0;right:0;bottom:0;height:40%;background:#100b09;border-top:1px solid var(--line);display:grid;grid-template-columns:230px 1fr 260px;gap:24px;padding:18px 28px 18px}
+.ppl h4,.sum h4{font-size:12px;color:var(--mute);font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between}
+.ppl .r{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ppl .r small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:15px;line-height:1}
+.stepper button:disabled{opacity:.3}
+.stepper b{width:14px;text-align:center}
+.legend{display:flex;gap:12px;margin-top:14px;font-size:11px;color:var(--mute);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:3px;display:block}
+.map{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
+.map .scr{width:70%;max-width:420px;height:16px;border-top:2px solid rgba(255,170,120,.6);border-radius:50%/100% 100% 0 0;text-align:center;font-size:9px;letter-spacing:.5em;color:var(--mute);padding-top:3px;margin-bottom:6px}
+.map .row{display:flex;gap:4px;align-items:center}
+.map .rl{width:16px;font-size:10px;color:var(--dim);text-align:center}
+.map .gap{width:14px}
+.s{width:clamp(18px,2.1vw,28px);height:clamp(16px,1.8vw,22px);border-radius:5px 5px 3px 3px;background:#3a2a24;font-size:9px;color:#bfb1a9;display:grid;place-items:center;transition:background .15s,transform .15s}
+.s:hover{background:#6d4b3e;transform:translateY(-2px)}
+.s.sold{background:#1f1816;color:#4a3f3a;cursor:not-allowed;transform:none}
+.s.best{box-shadow:inset 0 -2px 0 rgba(255,194,74,.55)}
+.s.mine{background:var(--accent);color:#fff}
+.s.peek{outline:2px solid #fff}
+.sum .seats{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;margin-bottom:10px}
+.sum .seats .chip{color:#fff;background:rgba(255,90,44,.2);border-color:rgba(255,90,44,.45)}
+.sum .seats .empty{font-size:12px;color:var(--dim)}
+.sum .tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:1px solid var(--line);margin-bottom:12px}
+.sum .tot span{font-size:12px;color:var(--mute)}
+.sum .tot b{font-size:24px;font-variant-numeric:tabular-nums}
+.sum .btn{width:100%;justify-content:center}
+.sum .note{font-size:11px;color:var(--dim);margin-top:8px;text-align:center}
+
+/* confirm / done */
+.sheet{position:absolute;inset:0;display:grid;place-items:center;z-index:12;background:rgba(6,4,3,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:fade .35s;padding:90px 20px 20px}
+.cbox{width:min(860px,96vw);display:grid;grid-template-columns:330px 1fr;gap:34px;padding:30px;border-radius:24px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,0,0,.6);animation:pop .5s var(--ease);position:relative}
+.cbox .x{position:absolute;right:16px;top:16px;z-index:5}
+.cbox h3{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:16px}
+.ticket{background:#f5efe8;color:#1d1512;border-radius:16px;overflow:hidden;position:relative;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.ticket .th{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:10px;letter-spacing:.2em;font-weight:800}
+.ticket .th .logo{font-size:12px;color:#1d1512}
+.ticket .th .logo i:after{background:#f5efe8}
+.ticket .art{height:150px;background-size:cover;background-position:center 40%}
+.ticket .tb{padding:14px 16px 12px}
+.ticket .tb h4{font-size:20px;font-weight:800;display:flex;gap:6px;align-items:center}
+.ticket .tb .en{font-size:9px;letter-spacing:.25em;color:#8a7a70;margin:3px 0 12px}
+.ticket .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-size:12px}
+.ticket .grid small{display:block;font-size:9px;color:#8a7a70;letter-spacing:.08em;margin-bottom:2px}
+.ticket .grid b{font-weight:700}
+.ticket .seatbig{font-size:26px;font-weight:900;color:var(--accent);letter-spacing:-.01em}
+.ticket .perf{height:0;border-top:2px dashed #d5c8bd;margin:6px 14px;position:relative}
+.ticket .perf:before,.ticket .perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--panel2)}
+.ticket .perf:before{left:-25px}.ticket .perf:after{right:-25px}
+.ticket .bc{display:flex;align-items:flex-end;justify-content:space-between;padding:10px 16px 16px;gap:10px}
+.ticket .bc svg{height:40px;flex:1}
+.ticket .bc .demo{font-size:15px;font-weight:900;letter-spacing:.06em}
+.ticket .bc .no{font-size:8px;color:#8a7a70;letter-spacing:.12em;margin-top:3px}
+.lines{display:flex;flex-direction:column;gap:12px;font-size:14px}
+.lines .l{display:flex;justify-content:space-between;gap:14px}
+.lines .l span{color:var(--mute)}
+.lines .l b{text-align:right}
+.lines .total{padding-top:14px;border-top:1px solid var(--line);font-size:16px}
+.lines .total b{font-size:28px}
+.notice{margin:18px 0;padding:12px 14px;border-radius:12px;background:rgba(255,90,44,.08);border:1px solid rgba(255,90,44,.25);font-size:12px;color:#f0c9b8;line-height:1.6}
+.ok{display:flex;align-items:center;gap:8px;color:#7be3a4;font-size:13px;font-weight:700;margin-bottom:8px}
+.done-title{font-size:26px;font-weight:800;margin-bottom:20px}
+.flipper{perspective:1400px}
+.flip{transform-style:preserve-3d;animation:flipIn 1.6s var(--ease) both}
+@keyframes flipIn{0%{transform:translateY(40px) rotateY(-200deg) rotateX(14deg) scale(.7);opacity:0}25%{opacity:1}75%{transform:rotateY(12deg) rotateX(-2deg) scale(1.02)}100%{transform:none}}
+.flip .ticket{backface-visibility:hidden}
+.flip .back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;border-radius:16px;background:repeating-linear-gradient(135deg,#2a1a14 0 14px,#24150f 14px 28px);display:grid;place-items:center;border:1px solid rgba(255,255,255,.1)}
+.flip .back .logo{font-size:22px}
+.flip:after{content:"";position:absolute;inset:0;border-radius:16px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);background-size:250% 100%;animation:shine 1.4s 1.3s var(--ease) both;pointer-events:none;mix-blend-mode:overlay}
+@keyframes shine{from{background-position:120% 0}to{background-position:-60% 0}}
+
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:99;background:#241a16;border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:13px;box-shadow:0 14px 40px rgba(0,0,0,.5);animation:fadeUp .35s var(--ease)}
+
+/* ---------- MOBILE ---------- */
+@media (max-width:860px){
+  .top{padding:16px 18px;gap:14px}.nav{display:none}.top-r .chipbtn{display:none}
+  .hero-info{left:20px;right:20px;top:13vh}
+  .hero-syn{display:none}
+  .credit{left:16px;right:16px;bottom:6px;text-align:center}
+  .hero-shade{background:linear-gradient(180deg,rgba(11,8,7,.55) 0%,rgba(11,8,7,.82) 28%,rgba(11,8,7,.6) 48%,rgba(11,8,7,.25) 62%,rgba(11,8,7,.96) 92%)!important}
+  .hero-info{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  .d-poster{width:92px}.d-info h2{font-size:18px;line-height:1.35;word-break:keep-all}.d-info .en{letter-spacing:.12em}
+  .carousel-wrap{bottom:56px;height:230px}
+  .card{width:96px}.card.on{width:132px}
+  .car-foot{left:20px;right:20px}
+  .b-head{padding:0 14px;gap:10px}.steps{display:none}.b-head .ttl span{display:none}
+  .b-head .right{margin-left:auto}
+  .dates{left:18px;right:18px;top:90px}.dates .row{overflow-x:auto;scrollbar-width:none}.dates .row::-webkit-scrollbar{display:none}
+  .day{width:44px;height:56px;flex:none}
+  .dial-wrap{right:50%;transform:translate(50%,-38%)}
+  .tbg{background-position:0% center}
+  .dial{--D:min(84vw,52vh)}
+  .slot{min-width:62px;padding:5px 8px}.slot b{font-size:13px}
+  .dial .ctr .end{font-size:13px;margin-bottom:10px}
+  .theater{left:18px;right:18px;bottom:22px}
+  .theater p,.theater .kicker{display:none}
+  .theater h1{font-size:28px;margin:0 0 6px}
+  .theater .facts{margin-bottom:12px}
+  .stage{height:44%}
+  .seat-hud .lbl{font-size:36px}.stage-tip{display:none}
+  .stage-tools{top:82px;bottom:auto;right:14px}.stage-tools .btn{height:32px!important;font-size:12px!important;padding:0 12px}
+  .panel{scrollbar-width:none}.panel::-webkit-scrollbar{display:none}
+  .panel{height:56%;grid-template-columns:1fr;overflow-y:auto;padding:14px 16px 20px;gap:14px}
+  .map{order:-1}
+  .sheet{padding:20px 14px}
+  .cbox{grid-template-columns:1fr;max-height:calc(100vh - 40px);overflow:auto;padding:64px 22px 22px;scrollbar-width:none}.cbox::-webkit-scrollbar{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home">
+  <div class="hero-bg" id="heroA"></div>
+  <div class="hero-bg" id="heroB" style="opacity:0"></div>
+  <div class="hero-shade"></div>
+  <header class="top">
+    <div class="logo"><i></i>LUMEN</div>
+    <nav class="nav"><a class="on">현재 상영작</a><a data-soon>상영 예정작</a><a data-soon>극장</a></nav>
+    <div class="top-r">
+      <button class="icon" data-soon aria-label="검색"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="btn ghost chipbtn" id="myTicketBtn" style="height:40px">내 티켓</button>
+    </div>
+  </header>
+  <div class="hero-info" id="heroInfo"></div>
+  <div class="carousel-wrap"><div class="carousel" id="carousel"></div></div>
+  <div class="credit">영화 정보·이미지: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> · 흥행 수치: KOBIS(무비차트, 2026.12.20 기준) · 예매는 데모</div>
+  <div class="car-foot">
+    <span>전체 상영작</span>
+    <div class="prog"><i id="prog"></i></div>
+    <span class="count" id="count">01 / 08</span>
+    <button class="icon" id="prevM" aria-label="이전"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="icon" id="nextM" aria-label="다음"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+</section>
+
+<div id="detail" class="overlay hidden"></div>
+<section id="book" class="hidden"></section>
+
+<script>
+/* ================= DATA ================= */
+const TMDB='https://image.tmdb.org/t/p/';
+const MOVIES=[
+ {title:'듄: 파트 3',en:'DUNE: PART THREE',hero:['DUNE','PART THREE'],genre:'SF · 액션',run:150,rate:'12',pal:['#ff7a2f','#5a1a08','#110504'],motif:'sun',dir:'드니 빌뇌브',cast:'티모시 샬라메, 젠데이아, 로버트 패틴슨',open:'2026.12.16',tag:'IMAX 단독',box:'박스오피스 2위 · 누적 41.7만 명 · 예매율 24.5%',poster:'w500/9gbBQGNb9q5HEEbU69uyxcwR1r.jpg',back:'w1280/Ab0xvjvnZIbqKUItfX08jf1qH17.jpg',tmdb:'https://www.themoviedb.org/movie/1170608',syn:'황제가 된 폴의 이름으로 번진 성전이 우주를 뒤흔들자, 그를 막으려는 세력이 모이고 챠니마저 폴에게 등을 돌린다. 사막의 예언이 마지막 장을 맞는다.'},
+ {title:'어벤져스: 둠스데이',en:'AVENGERS: DOOMSDAY',hero:['AVENGERS','DOOMSDAY'],genre:'액션 · SF',run:149,rate:'12',pal:['#c04bff','#2a0c3a','#090310'],motif:'ring',dir:'안소니 루소, 조 루소',cast:'로버트 다우니 주니어, 크리스 에반스, 페드로 파스칼',open:'2026.12.16',tag:'예매율 1위',box:'박스오피스 1위 · 누적 219.7만 명 · 예매율 68.0%',poster:'w500/mD8CgHNL2T3jRyUJcHnRqUCrW1l.jpg',back:'w1280/tXNt66khUBZcusc22INKCeGRr4l.jpg',tmdb:'https://www.themoviedb.org/movie/1003596',syn:'절대적인 힘을 손에 넣은 닥터 둠이 모든 세계를 위협하자, 서로 다른 세계의 히어로들이 새로운 어벤져스로 뭉쳐 운명을 건 전쟁에 나선다.'},
+ {title:'폭설',en:'WHITE BLAST',hero:['WHITE','BLAST'],genre:'미스터리 · 드라마',run:89,rate:'15',pal:['#cfe3ff','#1d2a3a','#070b10'],motif:'mountains',dir:'홍의정, 박선우',cast:'김윤석, 구교환, 박수영',open:'2026.11.18',tag:'누적 137만',box:'누적 137만 명 · 한국 영화',poster:'w500/xiBYIFWBrLD7Z7jWrt0e7YLLmfC.jpg',back:'w1280/3UXmXTfkekS0Dchl8iIqK7XJt0t.jpg',tmdb:'https://www.themoviedb.org/movie/1244809',syn:'퇴직을 하루 앞둔 역장과 수상한 후임이 폭설로 고립된 시골 간이역에서 인수인계를 하던 중 정체 모를 시신을 발견하며 긴장이 치닫는다.'},
+ {title:'극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스',short:'극장판 짱구는 못말려',en:'CRAYON SHINCHAN THE MOVIE',hero:['SHINCHAN','MY YOKAI VACATION'],genre:'애니메이션 · 코미디',run:101,rate:'all',pal:['#ffd24a','#5a2a52','#140818'],motif:'stars',dir:'와타나베 마사키',cast:'박영남, 소연, 김환진',open:'2026.12.03',tag:'개봉 3주차',box:'가족 관객 추천',poster:'w500/dwckQ3MRINSYzP9BAGLqy67rB2Q.jpg',back:'w1280/j2WBCmEEhPFQ27uqKppy0vE0LNw.jpg',tmdb:'https://www.themoviedb.org/movie/1598766',syn:'시골 할아버지 댁으로 휴가를 떠난 짱구 가족이 수상한 초대장을 따라갔다가 요괴 나라에 들어서고, 요괴로 변해 가는 엄마 아빠를 구하려 짱구가 나선다.'},
+ {title:'헥스: 마녀왕국',en:'HEXED',hero:['HEXED',''],genre:'애니메이션 · 판타지',run:109,rate:'all',pal:['#c79bff','#2b1452','#0b0618'],motif:'moon',dir:'폰 비라선손',cast:'헤일리 스테인펠드, 라시다 존스',open:'2026.11.25',tag:'디즈니 애니메이션',box:'디즈니 신작 애니메이션',poster:'w500/rgnSY4Yz3tm8gutVedML3d8UYWy.jpg',back:'w1280/wdjW11Tp4w9EfDBxbjyBJvDVHDA.jpg',tmdb:'https://www.themoviedb.org/movie/1538497',syn:'마법을 막아 주던 팔찌가 풀리며 숨겨진 힘을 깨운 소녀 빌리가 마녀들의 세계 헥스로 들어가, 자신을 둘러싼 예언과 엄마의 비밀에 다가선다.'},
+ {title:'헝거게임: 50번째 추첨의 날',en:'THE HUNGER GAMES: SUNRISE ON THE REAPING',hero:['HUNGER GAMES','SUNRISE ON THE REAPING'],genre:'액션 · 스릴러',run:158,rate:'15',pal:['#ffb347','#3a1d08','#0e0602'],motif:'ring',dir:'프란시스 로렌스',cast:'조셉 자다, 엘르 패닝, 랄프 파인즈',open:'2026.11.18',tag:'개봉 5주차',box:'장기 흥행 중',poster:'w500/6ehDHRVDtwe1oMu6EMtKC3SoVER.jpg',back:'w1280/3JCU7NkZeljHmEVgGGhfWouuewP.jpg',tmdb:'https://www.themoviedb.org/movie/1300968',syn:'최하점을 받고 제50회 헝거게임에 끌려간 소년 헤이미치가 힘이 아닌 머리로, 캐피톨이 짜 놓은 게임의 규칙 자체에 맞선다.'}
+];
+const THEATERS=[
+ {name:'한강 루프',en:'HANGANG LOOP',short:'한강',desc:'강물 위로 이어지는 유리 상영관',hall:'4관 · 리클라이너',price:15000,pal:['#1c3a5e','#0a1626','#ffb36b']},
+ {name:'성수 팩토리',en:'SEONGSU FACTORY',short:'성수',desc:'붉은 벽돌 공장, 소리가 울리는 밤',hall:'3관 · 스탠다드',price:14000,pal:['#5a1f14','#1a0806','#ff8a4c']},
+ {name:'을지 아카이브',en:'EULJI ARCHIVE',short:'을지',desc:'오래된 인쇄소 골목 끝의 작은 극장',hall:'2관 · 돌비 애트모스',price:16000,pal:['#3a2a12','#120c05','#ffd27a']},
+ {name:'연남 스튜디오',en:'YEONNAM STUDIO',short:'연남',desc:'숲길 옆 조용한 커플 상영관',hall:'1관 · 커플석',price:15000,pal:['#183a2a','#06130d','#ffd9a0']}
+];
+const ROWS='ABCDEFGHIJ'.split(''), COLS=12, PRICE={adult:14000,teen:11000};
+
+/* ================= UTIL ================= */
+const $=s=>document.querySelector(s);
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const pad=n=>String(n).padStart(2,'0');
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>{let s=seed||1;return()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)};
+const deg=r=>r*180/Math.PI;
+const rateBadge=r=>`<span class="badge ${r==='all'?'all':r==='15'?'r15':r==='19'?'r19':''}">${r==='all'?'ALL':r}</span>`;
+function toast(t){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-soon]'))toast('데모에서는 준비 중인 메뉴예요')});
+
+/* poster / art generator (all original SVG art) */
+function art(m,{w=300,h=450,text=true}={}){
+  const [a,b,c]=m.pal, r=rng(hash(m.en));
+  let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="s"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>`;
+  const W=w,H=h;
+  switch(m.motif){
+   case 'sun':
+    s+=`<circle cx="${W*.6}" cy="${H*.4}" r="${H*.36}" fill="url(#s)"/><circle cx="${W*.6}" cy="${H*.4}" r="${H*.12}" fill="${a}" opacity=".95"/>`;
+    for(let i=0;i<40;i++)s+=`<circle cx="${r()*W}" cy="${r()*H*.5}" r="${r()*1.4+.3}" fill="#fff" opacity="${r()*.6}"/>`;
+    s+=`<path d="M0 ${H*.66} Q${W*.3} ${H*.55} ${W*.55} ${H*.64} T${W} ${H*.6} V${H} H0Z" fill="${b}" opacity=".9"/><path d="M0 ${H*.76} Q${W*.4} ${H*.66} ${W*.7} ${H*.74} T${W} ${H*.72} V${H} H0Z" fill="${c}"/>`;
+    s+=`<rect x="${W*.36}" y="${H*.6}" width="${W*.012}" height="${H*.08}" fill="${c}"/><circle cx="${W*.366}" cy="${H*.592}" r="${W*.012}" fill="${c}"/>`;break;
+   case 'mountains':
+    s+=`<circle cx="${W*.3}" cy="${H*.34}" r="${H*.3}" fill="url(#s)"/>`;
+    s+=`<polygon points="0,${H*.72} ${W*.25},${H*.42} ${W*.45},${H*.6} ${W*.7},${H*.36} ${W},${H*.64} ${W},${H} 0,${H}" fill="${b}"/>`;
+    s+=`<polygon points="0,${H*.82} ${W*.3},${H*.6} ${W*.6},${H*.78} ${W*.85},${H*.62} ${W},${H*.72} ${W},${H} 0,${H}" fill="${c}"/>`;break;
+   case 'moon':
+    for(let i=0;i<50;i++)s+=`<circle cx="${r()*W}" cy="${r()*H*.6}" r="${r()*1.3+.3}" fill="#fff" opacity="${r()*.7}"/>`;
+    s+=`<circle cx="${W*.64}" cy="${H*.3}" r="${H*.22}" fill="url(#s)"/><circle cx="${W*.64}" cy="${H*.3}" r="${H*.08}" fill="#eafff8"/><circle cx="${W*.67}" cy="${H*.28}" r="${H*.075}" fill="${b}"/>`;
+    for(let i=0;i<14;i++){const x=r()*W,y=H*.62+r()*H*.3,rx=W*.03+r()*W*.05;s+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx*2.4}" transform="rotate(${r()*80-40} ${x} ${y})" fill="${i%2?b:c}" opacity=".95"/>`}
+    s+=`<rect y="${H*.82}" width="${W}" height="${H*.18}" fill="${c}"/>`;break;
+   case 'city':
+    s+=`<circle cx="${W*.5}" cy="${H*.5}" r="${H*.4}" fill="url(#s)" opacity=".7"/>`;
+    let x=0;while(x<W){const bw=W*.05+r()*W*.08,bh=H*.25+r()*H*.4;s+=`<rect x="${x}" y="${H*.78-bh}" width="${bw}" height="${bh}" fill="${c}" opacity="${.75+r()*.25}" stroke="${a}" stroke-opacity=".35"/>`;for(let k=0;k<6;k++)s+=`<rect x="${x+r()*bw*.8}" y="${H*.78-bh+r()*bh*.9}" width="${W*.008}" height="${W*.012}" fill="${a}" opacity="${r()}"/>`;x+=bw+W*.01}
+    s+=`<rect y="${H*.78}" width="${W}" height="${H*.22}" fill="${c}"/>`;break;
+   case 'wave':
+    s+=`<circle cx="${W*.5}" cy="${H*.3}" r="${H*.26}" fill="url(#s)"/>`;
+    for(let i=0;i<5;i++){const y=H*(.5+i*.1);s+=`<path d="M0 ${y} C${W*.2} ${y-H*.12} ${W*.35} ${y+H*.06} ${W*.55} ${y-H*.04} S${W*.85} ${y-H*.1} ${W} ${y} V${H} H0Z" fill="${i%2?b:c}" opacity="${.6+i*.08}"/>`}
+    s+=`<rect x="${W*.78}" y="${H*.36}" width="${W*.025}" height="${H*.16}" fill="${c}"/><circle cx="${W*.792}" cy="${H*.35}" r="${W*.02}" fill="${a}"/>`;break;
+   case 'stars':
+    for(let i=0;i<90;i++)s+=`<circle cx="${r()*W}" cy="${r()*H*.75}" r="${r()*1.6+.3}" fill="#fff" opacity="${r()*.9}"/>`;
+    s+=`<path d="M${W*.15} ${H*.12} L${W*.55} ${H*.42}" stroke="${a}" stroke-width="${W*.006}" opacity=".8"/><circle cx="${W*.55}" cy="${H*.42}" r="${W*.02}" fill="#fff"/>`;
+    s+=`<path d="M0 ${H*.8} Q${W*.5} ${H*.7} ${W} ${H*.8} V${H} H0Z" fill="${c}"/><rect x="${W*.42}" y="${H*.66}" width="${W*.16}" height="${H*.1}" fill="${b}"/><polygon points="${W*.4},${H*.66} ${W*.5},${H*.6} ${W*.6},${H*.66}" fill="${b}"/><rect x="${W*.48}" y="${H*.69}" width="${W*.04}" height="${H*.04}" fill="#ffd98a"/>`;break;
+   case 'ring':
+    s+=`<circle cx="${W*.5}" cy="${H*.45}" r="${H*.3}" fill="url(#s)" opacity=".6"/><circle cx="${W*.5}" cy="${H*.45}" r="${H*.18}" fill="none" stroke="${a}" stroke-width="${H*.025}"/><circle cx="${W*.5}" cy="${H*.45}" r="${H*.12}" fill="none" stroke="${a}" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/>`;
+    s+=`<path d="M${W*.44} ${H*.95} L${W*.46} ${H*.62} Q${W*.5} ${H*.56} ${W*.54} ${H*.62} L${W*.56} ${H*.95}Z" fill="${c}"/><circle cx="${W*.5}" cy="${H*.56}" r="${W*.035}" fill="${c}"/>`;break;
+   case 'sun2':
+    s+=`<circle cx="${W*.5}" cy="${H*.6}" r="${H*.34}" fill="url(#s)"/><circle cx="${W*.5}" cy="${H*.6}" r="${H*.13}" fill="${a}"/><rect y="${H*.6}" width="${W}" height="${H*.4}" fill="${b}"/>`;
+    for(let i=0;i<9;i++)s+=`<rect x="${W*(.5-.1+i*.008)}" y="${H*(.62+i*.035)}" width="${W*(.2-i*.016)}" height="${H*.008}" fill="${a}" opacity="${.8-i*.07}"/>`;
+    s+=`<rect y="${H*.86}" width="${W}" height="${H*.14}" fill="${c}"/>`;break;
+  }
+  s+=`<rect y="${H*.55}" width="${W}" height="${H*.45}" fill="url(#f)"/>`;
+  if(text)s+=`<text x="${W/2}" y="${H*.86}" text-anchor="middle" font-family="Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-weight="800" font-size="${W*.098}" fill="#fff">${m.title}</text><text x="${W/2}" y="${H*.92}" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="${W*.036}" letter-spacing="${W*.012}" fill="#fff" opacity=".72">${m.en}</text>`;
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${s}</svg>`)}')`;
+}
+function theaterArt(t){
+  const [a,b,glow]=t.pal, r=rng(hash(t.en)), W=1600,H=1000;
+  let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset=".7" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="${glow}" stop-opacity=".55"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+  for(let i=0;i<70;i++)s+=`<circle cx="${r()*W}" cy="${r()*H*.45}" r="${r()*1.6}" fill="#fff" opacity="${r()*.5}"/>`;
+  s+=`<ellipse cx="${W*.3}" cy="${H*.72}" rx="${W*.4}" ry="${H*.25}" fill="url(#gl)"/>`;
+  let x=-20;while(x<W){const bw=60+r()*150,bh=120+r()*380;s+=`<rect x="${x}" y="${H*.78-bh}" width="${bw}" height="${bh+H}" fill="${b}" opacity=".96"/>`;for(let k=0;k<bh/26;k++)if(r()>.55)s+=`<rect x="${x+8+r()*(bw-24)}" y="${H*.78-bh+14+r()*(bh-30)}" width="9" height="12" fill="${glow}" opacity="${.3+r()*.6}"/>`;x+=bw+4}
+  s+=`<rect y="${H*.78}" width="${W}" height="${H*.22}" fill="${b}"/><rect x="${W*.5}" y="${H*.6}" width="${W*.26}" height="${H*.2}" rx="6" fill="#0c0806"/><rect x="${W*.52}" y="${H*.63}" width="${W*.22}" height="${H*.04}" fill="${glow}" opacity=".85"/><text x="${W*.63}" y="${H*.66}" text-anchor="middle" font-family="Helvetica,Arial" font-weight="700" font-size="22" letter-spacing="6" fill="#1a0f08">${t.en}</text>`;
+  for(let i=0;i<6;i++)s+=`<rect x="${W*(.53+i*.035)}" y="${H*.7}" width="${W*.02}" height="${H*.08}" fill="${glow}" opacity=".35"/>`;
+  return `url('data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${s}</svg>`)}')`;
+}
+const POSTER=MOVIES.map(m=>`url('${TMDB+m.poster}'), ${art(m)}`), WIDE=MOVIES.map(m=>`url('${TMDB+m.back}'), ${art(m,{w:800,h:450,text:false})}`);
+
+/* ================= STATE ================= */
+const S={m:0,day:0,show:0,adult:1,teen:0,seats:[],peek:null,view:'ov',booking:null};
+const today=new Date();today.setHours(0,0,0,0);
+const DAYS=[...Array(7)].map((_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);return d});
+const WD='일월화수목금토';
+function showtimes(mi,di){
+  const r=rng(hash(MOVIES[mi].en+di)), pool=[];
+  for(let h=9;h<=22;h++)pool.push(h*60+[0,5,10,15,20,25,30,35,40,45,50,55][Math.floor(r()*12)]);
+  const pick=pool.sort(()=>r()-.5).slice(0,8).sort((a,b)=>a-b);
+  return pick.map((st,i)=>{const t=THEATERS[Math.floor(r()*THEATERS.length)];const en=st+MOVIES[mi].run+10;const left=Math.floor(r()*70)+(i===3?0:6);return{st,en,t,left:di===0&&st<9*60+30?0:left}});
+}
+const hm=m=>`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
+function soldMap(){const key=MOVIES[S.m].en+S.day+S.show, r=rng(hash(key)), sold=new Set();const sh=showtimes(S.m,S.day)[S.show];const ratio=1-Math.min(1,sh.left/120)*.9;ROWS.forEach((R,ri)=>{for(let c=1;c<=COLS;c++){const center=1-Math.abs(c-6.5)/6.5;if(r()<ratio*(.35+center*.5+(ri>3&&ri<8?.15:0)))sold.add(R+c)}});return sold}
+
+/* ================= HOME ================= */
+let heroFlip=false;
+function renderHome(first){
+  const m=MOVIES[S.m];
+  const A=$('#heroA'),B=$('#heroB'), on=heroFlip?A:B, off=heroFlip?B:A; heroFlip=!heroFlip;
+  on.style.backgroundImage=WIDE[S.m];on.classList.remove('on');void on.offsetWidth;on.style.opacity=1;on.classList.add('on');off.style.opacity=0;
+  $('#heroInfo').innerHTML=`<div class="fade-swap"><div class="kicker">NOW SHOWING · ${m.tag}</div>
+   <div class="hero-title">${m.hero[0]}</div><div class="hero-sub">${m.hero[1]||'&nbsp;'}</div>
+   <div class="hero-meta"><b>${m.short||m.title}</b>${rateBadge(m.rate)}<span>${m.genre}</span><span class="sep">·</span><span>${m.run}분</span><span class="sep">·</span><span>${m.open} 개봉</span></div>
+   <div class="hero-box">${m.box}</div>
+   <p class="hero-syn">${m.syn}</p>
+   <div class="hero-actions"><button class="btn primary" onclick="openBooking()"><svg class="i" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 0 0-6V6H3z"/></svg>예매하기</button><button class="btn ghost" onclick="openDetail()">▶ 상세 · 예고편</button><button class="icon" onclick="this.classList.toggle('lk');toast(this.classList.contains('lk')?'보고 싶어요에 담았어요':'보고 싶어요에서 뺐어요')" aria-label="찜">♡</button></div></div>`;
+  const car=$('#carousel');
+  if(first)car.innerHTML=MOVIES.map((mm,i)=>`<div class="card" data-i="${i}" style="background-image:${POSTER[i]}"><span class="tag">${mm.tag}</span></div>`).join('');
+  car.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('on',i===S.m));
+  requestAnimationFrame(()=>{const cards=[...car.children];let off=0;for(let i=0;i<S.m;i++)off+=(i===S.m?196:150)+18;car.style.transform=`translateX(${-off-98}px)`;if(innerWidth<=860){off=0;for(let i=0;i<S.m;i++)off+=96+18;car.style.transform=`translateX(${-off-66}px)`}});
+  $('#count').textContent=`${pad(S.m+1)} / ${pad(MOVIES.length)}`;
+  $('#prog').style.cssText=`width:${100/MOVIES.length}%;left:${S.m*100/MOVIES.length}%`;
+}
+function selectMovie(i){S.m=(i+MOVIES.length)%MOVIES.length;renderHome()}
+$('#carousel').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;i===S.m?openDetail():selectMovie(i)});
+$('#prevM').onclick=()=>selectMovie(S.m-1);$('#nextM').onclick=()=>selectMovie(S.m+1);
+$('#myTicketBtn').onclick=()=>{if(S.booking){openBooking(true);showDone(false)}else toast('아직 예매한 티켓이 없어요')};
+let wheelLock=0;$('#home').addEventListener('wheel',e=>{if(Date.now()-wheelLock<600||Math.abs(e.deltaY)+Math.abs(e.deltaX)<20)return;wheelLock=Date.now();selectMovie(S.m+((e.deltaY||e.deltaX)>0?1:-1))},{passive:true});
+let tx0=null;$('#home').addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});$('#home').addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>50)selectMovie(S.m+(dx<0?1:-1));tx0=null});
+
+/* ================= DETAIL ================= */
+function openDetail(){
+  const m=MOVIES[S.m],d=$('#detail');
+  d.innerHTML=`<div class="detail"><div class="d-banner" style="background-image:${WIDE[S.m]}"><button class="icon d-close" onclick="closeDetail()">✕</button><button class="d-play" data-trailer>▶</button></div>
+  <div class="d-body"><div class="d-poster" style="background-image:${POSTER[S.m]}"></div><div class="d-info"><h2>${m.title}</h2><div class="en">${m.en}</div>
+  <div class="meta">${rateBadge(m.rate)}<span>${m.genre}</span><span>·</span><span>${m.run}분</span></div><p>${m.syn}</p>
+  <dl><dt>감독</dt><dd>${m.dir}</dd><dt>출연</dt><dd>${m.cast}</dd><dt>개봉</dt><dd>${m.open}</dd><dt>흥행</dt><dd>${m.box}</dd></dl><a class="src" href="${m.tmdb}" target="_blank" rel="noopener">TMDB에서 보기 ↗</a></div></div>
+  <div class="d-foot"><button class="btn ghost" data-trailer>▶ 예고편</button><button class="btn primary" onclick="closeDetail();openBooking()">예매하기 →</button></div></div>`;
+  d.classList.remove('hidden');
+  d.querySelectorAll('[data-trailer]').forEach(b=>b.onclick=()=>toast('데모에서는 예고편 대신 포스터 아트만 보여드려요'));
+}
+function closeDetail(){$('#detail').classList.add('hidden')}
+$('#detail').addEventListener('click',e=>{if(e.target.id==='detail')closeDetail()});
+
+/* ================= BOOKING SHELL ================= */
+let step='time';
+function openBooking(keep){
+  if(!keep){S.day=0;S.seats=[];S.adult=1;S.teen=0;const sh=showtimes(S.m,0);S.show=Math.max(0,sh.findIndex(x=>x.left>0))}
+  const b=$('#book');b.classList.remove('hidden');
+  b.innerHTML=`<div class="b-head"><button class="icon" id="bBack" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><div class="mini" style="background-image:${POSTER[S.m]}"></div><div class="ttl"><b>${rateBadge(MOVIES[S.m].rate)}${MOVIES[S.m].short||MOVIES[S.m].title}</b><span id="bMeta"></span></div>
+  <div class="steps" id="steps"><span data-s="time"><i>1</i>상영시간</span><span data-s="seat"><i>2</i>좌석</span><span data-s="confirm"><i>3</i>예매 확인</span></div>
+  <div class="right"><button class="icon" onclick="closeBooking()" aria-label="닫기">✕</button></div></div>
+  <div class="step" id="stepTime"></div><div class="step hidden" id="stepSeat"></div><div id="sheetHost"></div>`;
+  $('#bBack').onclick=()=>{if($('#sheetHost').innerHTML){$('#sheetHost').innerHTML='';setStep(step==='done'?'seat':'seat')}else if(step==='seat')goTime();else closeBooking()};
+  buildTime();buildSeat();goTime();
+}
+function closeBooking(){$('#book').classList.add('hidden');$('#book').innerHTML=''}
+function setStep(s){step=s;const order=['time','seat','confirm'];document.querySelectorAll('#steps span').forEach(e=>{const k=order.indexOf(e.dataset.s),c=order.indexOf(s==='done'?'confirm':s);e.className=k===c?'on':k<c?'done':''});updateMeta()}
+function updateMeta(){const sh=showtimes(S.m,S.day)[S.show],d=DAYS[S.day];$('#bMeta')&&($('#bMeta').textContent=`${sh.t.name} · ${sh.t.hall}  |  ${d.getMonth()+1}.${d.getDate()}(${WD[d.getDay()]}) ${hm(sh.st)} ~ ${hm(sh.en)}`)}
+
+/* ================= TIME STEP ================= */
+let tbgFlip=false;
+function buildTime(){
+  $('#stepTime').innerHTML=`<div class="tbg" id="tbgA"></div><div class="tbg" id="tbgB" style="opacity:0"></div><div class="tshade"></div>
+  <div class="dates"><div class="mh">${DAYS[0].getFullYear()}년 ${DAYS[0].getMonth()+1}월 <span id="availN"></span></div><div class="row" id="dayRow"></div></div>
+  <div class="theater" id="thInfo"></div>
+  <div class="dial-wrap"><div class="dial" id="dial"></div><div class="hint">↻ 다이얼을 돌리거나 시간을 눌러 보세요</div></div>`;
+  $('#dayRow').innerHTML=DAYS.map((d,i)=>`<button class="day ${d.getDay()===0?'sun':d.getDay()===6?'sat':''}" data-i="${i}"><small>${i===0?'오늘':i===1?'내일':WD[d.getDay()]}</small><b>${d.getDate()}</b></button>`).join('');
+  $('#dayRow').onclick=e=>{const b=e.target.closest('.day');if(!b)return;S.day=+b.dataset.i;const sh=showtimes(S.m,S.day);S.show=Math.max(0,sh.findIndex(x=>x.left>0));S.seats=[];renderTime(true)};
+  const dial=$('#dial');let drag=false;
+  const pick=e=>{const r=dial.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.28)return;let a=Math.atan2(x,-y);if(a<0)a+=Math.PI*2;const n=showtimes(S.m,S.day).length,i=Math.round(a/(Math.PI*2/n))%n;if(i!==S.show){S.show=i;renderTime()}};
+  dial.addEventListener('pointerdown',e=>{if(e.target.closest('.nav2'))return;drag=true;dial.setPointerCapture(e.pointerId);pick(e)});
+  dial.addEventListener('pointermove',e=>drag&&pick(e));dial.addEventListener('pointerup',()=>drag=false);
+  dial.addEventListener('wheel',e=>{e.preventDefault();if(Date.now()-wheelLock<180)return;wheelLock=Date.now();moveShow(e.deltaY>0?1:-1)},{passive:false});
+}
+function moveShow(d){const n=showtimes(S.m,S.day).length;S.show=(S.show+d+n)%n;renderTime()}
+let lastTheater=null;
+function renderTime(full){
+  const list=showtimes(S.m,S.day), sh=list[S.show], n=list.length;
+  $('#availN').textContent=`예매 가능 ${list.filter(x=>x.left>0).length}회`;
+  document.querySelectorAll('#dayRow .day').forEach((b,i)=>b.classList.toggle('on',i===S.day));
+  if(lastTheater!==sh.t||full){lastTheater=sh.t;const A=$('#tbgA'),B=$('#tbgB'),on=tbgFlip?A:B,off=tbgFlip?B:A;tbgFlip=!tbgFlip;on.style.backgroundImage=theaterArt(sh.t);on.style.opacity=1;off.style.opacity=0;
+    $('#thInfo').innerHTML=`<div class="fade-swap"><div class="kicker">${sh.t.en}</div><h1>${sh.t.name}</h1><p>${sh.t.desc}</p><div class="facts" id="facts"></div><button class="btn primary" id="toSeat" style="height:50px;padding:0 26px"><svg class="i" viewBox="0 0 24 24"><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M4 11h16v5H4zM6 16v3m12-3v3"/></svg>좌석에서 보기 →</button></div>`;}
+  $('#facts').innerHTML=`<span>${sh.t.hall}</span><span>${sh.left?sh.left+'석 남음':'매진'}</span><span>${won(PRICE.adult)}</span>`;
+  const tb=$('#toSeat');tb.disabled=!sh.left;tb.onclick=()=>{if(sh.left)goSeat()};
+  const ang=i=>i/n*Math.PI*2, R=46;
+  const lab=sh.st<600?'조조 상영':sh.st>=21*60?'심야 상영':'상영 시작';
+  let ticks='';for(let i=0;i<72;i++){const a=i/72*Math.PI*2,r1=i%6?36.2:35.4;ticks+=`<line x1="${50+r1*Math.sin(a)}" y1="${50-r1*Math.cos(a)}" x2="${50+37*Math.sin(a)}" y2="${50-37*Math.cos(a)}" stroke="#fff" stroke-opacity="${i%6?.18:.5}" stroke-width=".25"/>`}
+  const dial=$('#dial');
+  if(!dial.querySelector('svg')||full){
+   dial.innerHTML=`<svg class="ring" viewBox="0 0 100 100"><defs><radialGradient id="dg"><stop offset=".6" stop-color="#120c0a" stop-opacity=".25"/><stop offset="1" stop-color="#120c0a" stop-opacity=".85"/></radialGradient><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a2c" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a2c" stop-opacity="0"/></linearGradient></defs>
+   <circle cx="50" cy="50" r="${R}" fill="url(#dg)" stroke="rgba(255,255,255,.14)" stroke-width=".3"/><circle cx="50" cy="50" r="37.6" fill="rgba(10,7,6,.55)" stroke="rgba(255,255,255,.1)" stroke-width=".3"/>${ticks}<circle cx="50" cy="50" r="27" fill="none" stroke="rgba(255,255,255,.06)" stroke-width=".3"/>
+   <g class="wedge" id="wedge"><path d="M50 50 L${50-37*Math.sin(.2)} ${50-37*Math.cos(.2)} A37 37 0 0 1 ${50+37*Math.sin(.2)} ${50-37*Math.cos(.2)} Z" fill="url(#wg)" opacity=".55"/><line x1="50" y1="4" x2="50" y2="13" stroke="#ff5a2c" stroke-width=".35"/><circle cx="50" cy="13" r="1.1" fill="none" stroke="#ff5a2c" stroke-width=".35"/><circle cx="50" cy="13" r=".45" fill="#ff5a2c"/><polygon points="50,15.4 48.9,17.3 51.1,17.3" fill="#ff5a2c"/></g></svg>
+   ${list.map((x,i)=>`<button class="slot ${x.left?'':'soldout'}" data-i="${i}" style="left:${50+R*Math.sin(ang(i))}%;top:${50-R*Math.cos(ang(i))}%"><b>${hm(x.st)}</b><small>${x.left?x.t.short:'매진'}</small></button>`).join('')}
+   <div class="ctr"><div class="lab" id="cLab"></div><div class="big" id="cBig"></div><div class="end" id="cEnd"></div><div class="nav2"><button class="icon" id="sPrev">‹</button><b id="cIdx"></b><span>/ ${pad(n)}</span><button class="icon" id="sNext">›</button></div></div>`;
+   dial.querySelectorAll('.slot').forEach(b=>b.onclick=e=>{e.stopPropagation();S.show=+b.dataset.i;renderTime()});
+   $('#sPrev').onclick=()=>moveShow(-1);$('#sNext').onclick=()=>moveShow(1);
+   dial._rot=0;
+  }
+  // rotate wedge along shortest path
+  const target=S.show/n*360;let cur=dial._rot||0;let diff=((target-cur)%360+540)%360-180;dial._rot=cur+diff;$('#wedge').style.transform=`rotate(${dial._rot}deg)`;
+  dial.querySelectorAll('.slot').forEach((b,i)=>b.classList.toggle('on',i===S.show));
+  $('#cLab').textContent=sh.left?lab:'매진된 회차';$('#cBig').textContent=hm(sh.st);$('#cEnd').textContent=`${hm(sh.en)} 종료`;$('#cIdx').textContent=pad(S.show+1);
+  updateMeta();
+}
+function goTime(){$('#sheetHost').innerHTML='';$('#stepSeat').classList.add('hidden');$('#stepTime').classList.remove('hidden');setStep('time');renderTime(true)}
+
+/* ================= SEAT STEP (CSS 3D theater) ================= */
+let P=620; const SCR={y:-215,z:-820,w:760,h:320};
+function sx(c){let x=(c-5.5)*64;if(c<2)x-=26;if(c>=10)x+=26;return x}
+const rowZ=r=>-470+r*80, floorY=r=>70-r*20;
+let ROOM=null, EL={seats:[],strips:[],risers:[],walls:[]};
+function place(e,w,h,x,y,z,rot=''){e.style.cssText+=`;width:${w}px;height:${h}px;left:${-w/2}px;top:${-h/2}px;transform:translate3d(${x}px,${y}px,${z}px) ${rot}`;return e}
+function mk(cls,html=''){const e=document.createElement('div');e.className=cls;e.innerHTML=html;ROOM.appendChild(e);return e}
+function buildSeat(){
+  $('#stepSeat').innerHTML=`<div class="stage" id="stage"><div class="scene" id="scene"><div class="room ov" id="room"></div></div>
+   <div class="seat-hud" id="hud"></div><div class="stage-tip" id="tip"></div>
+   <div class="stage-tools"><button class="btn ghost" id="viewBtn" style="height:38px;font-size:13px"></button></div></div>
+   <div class="panel"><div class="ppl"><h4>관람 인원 <span>최대 8명</span></h4>
+     <div class="r"><div>일반<small>${won(PRICE.adult)}</small></div><div class="stepper" data-k="adult"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div></div>
+     <div class="r"><div>청소년<small>${won(PRICE.teen)}</small></div><div class="stepper" data-k="teen"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div></div>
+     <div class="legend"><span><i style="background:#3a2a24"></i>선택 가능</span><span><i style="background:var(--accent)"></i>내 좌석</span><span><i style="background:#1f1816"></i>판매됨</span><span><i style="background:#3a2a24;box-shadow:inset 0 -2px 0 rgba(255,194,74,.7)"></i>추천 시야</span></div></div>
+    <div class="map" id="map"></div>
+    <div class="sum"><h4>선택 좌석 <span id="selN"></span></h4><div class="seats" id="selChips"></div><div class="tot"><span>총 금액</span><b id="total"></b></div><button class="btn primary" id="toConfirm">예매 확인 →</button><div class="note">좌석에 마우스를 올리면 그 자리 시야를 미리 볼 수 있어요</div></div></div>`;
+  ROOM=$('#room');EL={seats:[],strips:[],risers:[],walls:[]};
+  place(mk('p-wall'),1500,900,0,-200,SCR.z-12);
+  place(mk('p-screen'),SCR.w,SCR.h,0,SCR.y,SCR.z).id='scr';
+  const front=-470-40;place(mk('p-floor front'),1300,front-SCR.z+20,0,72,(front+SCR.z)/2,'rotateX(90deg)');
+  ROWS.forEach((R,r)=>{
+    const z=rowZ(r),y=floorY(r);
+    EL.strips[r]=place(mk('p-floor'),1300,80,0,y,z,'rotateX(90deg)');
+    EL.risers[r]=place(mk('p-riser','<i class="led"></i>'),1300,20,0,y+10,z-40);
+    EL.seats[r]=[];
+    for(let c=0;c<COLS;c++){const e=place(mk('p-seat',R+(c+1)),54,52,sx(c),y-34,z+14);e.dataset.id=R+(c+1);EL.seats[r][c]=e}
+  });
+  for(let z=SCR.z;z<rowZ(9)+120;z+=90){
+    const L=place(mk('p-side','<i class="lamp"></i>'),90,900,-650,-200,z+45,'rotateY(90deg)'),Rr=place(mk('p-side','<i class="lamp"></i>'),90,900,650,-200,z+45,'rotateY(-90deg)');
+    EL.walls.push({z:z+45,els:[L,Rr]});
+  }
+  ROOM.addEventListener('click',e=>{const s=e.target.closest('.p-seat');if(s)toggleSeat(s.dataset.id)});
+  $('#stepSeat').querySelectorAll('.stepper').forEach(st=>st.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=st.dataset.k,d=+b.dataset.d,tot=S.adult+S.teen;if(d>0&&tot>=8)return toast('한 번에 최대 8명까지 예매할 수 있어요');if(d<0&&(S[k]===0||tot===1))return;S[k]+=d;while(S.seats.length>S.adult+S.teen)S.seats.shift();renderSeat()});
+  $('#viewBtn').onclick=()=>{if(S.view==='ov'){const id=S.seats[S.seats.length-1]||'F6';camSeat(id)}else camOverview();renderHud()};
+  $('#toConfirm').onclick=showConfirm;
+}
+function camera(px,py,pz,tx,ty,tz){const st=$("#scene");if(st){P=Math.round(Math.max(200,Math.min(620,st.clientWidth*.36)));st.style.perspective=P+"px"}const dx=tx-px,dy=ty-py,dz=tz-pz,yaw=Math.atan2(dx,-dz),L=Math.hypot(dx,dz),pitch=Math.atan2(-dy,L);ROOM.style.transform=`translateZ(${P}px) rotateX(${deg(pitch).toFixed(2)}deg) rotateY(${deg(yaw).toFixed(2)}deg) translate3d(${-px}px,${-py}px,${-pz}px)`}
+function visibility(cz){EL.seats.forEach((row,r)=>row.forEach(e=>e.classList.toggle('hid',cz!=null&&rowZ(r)+14>cz-50)));EL.strips.forEach((e,r)=>e.classList.toggle('hid',cz!=null&&rowZ(r)-40>cz-60));EL.risers.forEach((e,r)=>e.classList.toggle('hid',cz!=null&&rowZ(r)-40>cz-30));EL.walls.forEach(w=>w.els.forEach(e=>e.classList.toggle('hid',cz!=null&&w.z+45>cz-20)))}
+function seatGeom(id){const r=ROWS.indexOf(id[0]),c=+id.slice(1)-1;const x=sx(c),y=floorY(r)-110,z=rowZ(r)+40;const d=Math.hypot(x,SCR.y-y,SCR.z-z);return{r,c,x,y,z,dist:d/60,angle:2*deg(Math.atan(SCR.w/2/Math.hypot(x,SCR.z-z)))}}
+function camSeat(id){S.view='seat';S.peek=id;const g=seatGeom(id);ROOM.classList.remove('ov');visibility(g.z);camera(g.x,g.y,g.z,0,SCR.y+20,SCR.z)}
+function camOverview(){S.view='ov';ROOM.classList.add('ov');visibility(null);camera(0,-900,560,0,-40,-360)}
+function quality(a){return a>72?['가까움 · 몰입감 최고','#ff9a5c']:a>52?['넓은 시야 · 몰입감','#ffc24a']:a>34?['최적 시야 · 추천','#7be3a4']:['멀리서 편안하게','#9fc3ff']}
+function renderHud(){
+  const id=S.view==='seat'?S.peek:null;
+  $('#viewBtn').innerHTML=S.view==='ov'?'👁 내 자리에서 보기':'⌗ 극장 전체 보기';
+  if(!id){$('#hud').innerHTML=`<div class="lbl" style="font-size:22px">극장 전체</div>`;$('#tip').innerHTML=`<b>${showtimes(S.m,S.day)[S.show].t.hall}</b>좌석을 누르면 그 자리에 앉아 볼 수 있어요`;return}
+  const g=seatGeom(id),[q,col]=quality(g.angle);
+  $('#hud').innerHTML=`<div class="lbl">${id}</div><div class="sub"><span class="chip" style="background:${col}22;border-color:${col}88;color:${col}">${q}</span><span>스크린까지 ${g.dist.toFixed(1)}m · 시야각 ${Math.round(g.angle)}°</span></div>`;
+  $('#tip').innerHTML=`<b>${id} · ${Math.round(g.angle)}°</b>${S.seats.includes(id)?'선택한 좌석에서 본 화면이에요':'미리보기 중이에요. 누르면 선택돼요'}`;
+}
+let SOLD=new Set();
+function renderSeat(){
+  SOLD=soldMap();
+  $('#scr').style.backgroundImage=WIDE[S.m];
+  document.querySelectorAll('.stepper').forEach(st=>{const k=st.dataset.k;st.querySelector('b').textContent=S[k];st.querySelector('[data-d="-1"]').disabled=S[k]===0||S.adult+S.teen===1;st.querySelector('[data-d="1"]').disabled=S.adult+S.teen>=8});
+  const need=S.adult+S.teen;
+  $('#map').innerHTML=`<div class="scr">SCREEN</div>`+ROWS.map((R,r)=>`<div class="row"><span class="rl">${R}</span>${[...Array(COLS)].map((_,c)=>{const id=R+(c+1),g=seatGeom(id),best=g.angle>34&&g.angle<=52;return(c===2||c===10?'<i class="gap"></i>':'')+`<button class="s ${SOLD.has(id)?'sold':''} ${S.seats.includes(id)?'mine':''} ${best&&!SOLD.has(id)?'best':''}" data-id="${id}">${SOLD.has(id)?'×':c+1}</button>`}).join('')}<span class="rl">${R}</span></div>`).join('');
+  EL.seats.flat().forEach(e=>{const id=e.dataset.id;e.classList.toggle('sold',SOLD.has(id));e.classList.toggle('mine',S.seats.includes(id));e.textContent=SOLD.has(id)?'×':id});
+  $('#selN').textContent=`${S.seats.length} / ${need}`;
+  $('#selChips').innerHTML=S.seats.length?S.seats.map(s=>`<span class="chip">${s}</span>`).join(''):`<span class="empty">${need}개 좌석을 골라 주세요</span>`;
+  $('#total').textContent=won(S.adult*PRICE.adult+S.teen*PRICE.teen);
+  $('#toConfirm').disabled=S.seats.length!==need;
+  const map=$('#map');
+  map.onclick=e=>{const b=e.target.closest('.s');if(b)toggleSeat(b.dataset.id)};
+  let pt=null;
+  map.onmouseover=e=>{const b=e.target.closest('.s');if(!b||b.classList.contains('sold'))return;clearTimeout(pt);pt=setTimeout(()=>{map.querySelectorAll('.peek').forEach(x=>x.classList.remove('peek'));b.classList.add('peek');camSeat(b.dataset.id);renderHud()},120)};
+  map.onmouseleave=()=>{clearTimeout(pt);map.querySelectorAll('.peek').forEach(x=>x.classList.remove('peek'));if(S.seats.length)camSeat(S.seats[S.seats.length-1]);else camOverview();renderHud()};
+  renderHud();
+}
+function toggleSeat(id){
+  if(SOLD.has(id))return toast(`${id}는 이미 판매된 좌석이에요`);
+  const need=S.adult+S.teen,i=S.seats.indexOf(id);
+  if(i>=0)S.seats.splice(i,1);else{S.seats.push(id);while(S.seats.length>need)S.seats.shift()}
+  renderSeat();
+  if(S.seats.includes(id)){camSeat(id)}else if(S.seats.length)camSeat(S.seats[S.seats.length-1]);else camOverview();
+  renderHud();
+}
+function goSeat(){$('#stepTime').classList.add('hidden');$('#stepSeat').classList.remove('hidden');setStep('seat');renderSeat();
+  if(S.seats.length)camSeat(S.seats.at(-1));else{ROOM.style.transition='none';camera(0,-1300,1300,0,-40,-330);void ROOM.offsetWidth;ROOM.style.transition='';visibility(null);requestAnimationFrame(()=>{camOverview();renderHud()})}}
+
+/* ================= CONFIRM / DONE ================= */
+function barcode(code){let x=0,s='';const r=rng(hash(code));while(x<200){const w=1+Math.floor(r()*3.2);if(r()>.38)s+=`<rect x="${x}" y="0" width="${w}" height="40" fill="#1d1512"/>`;x+=w+1}return`<svg viewBox="0 0 200 40" preserveAspectRatio="none">${s}</svg>`}
+function ticketHTML(b){
+  const m=MOVIES[b.m];
+  return `<div class="ticket"><div class="th"><div class="logo"><i></i>LUMEN</div><span>CINEMA PASS</span></div><div class="art" style="background-image:${WIDE[b.m]}"></div>
+  <div class="tb"><h4>${m.title} ${rateBadge(m.rate)}</h4><div class="en">${m.en}</div>
+  <div class="grid"><div><small>DATE · 날짜</small><b>${b.date}</b></div><div><small>TIME · 시간</small><b>${b.time}</b></div><div><small>THEATER · 극장</small><b>${b.theater}</b></div><div><small>HALL · 상영관</small><b>${b.hall}</b></div>
+  <div style="grid-column:1/-1"><small>SEAT · 좌석</small><span class="seatbig">${b.seats.join('  ')}</span></div></div></div>
+  <div class="perf"></div><div class="bc"><div style="flex:1">${barcode(b.no)}<div class="no">${b.no.replace(/(\d{4})/g,'$1 ').trim()}</div></div><div style="text-align:right"><div class="demo">DEMO</div><div class="no">${b.ppl}</div></div></div></div>`;
+}
+function draft(){
+  const sh=showtimes(S.m,S.day)[S.show],d=DAYS[S.day];
+  const ppl=[S.adult?`일반 ${S.adult}`:'',S.teen?`청소년 ${S.teen}`:''].filter(Boolean).join(' · ');
+  const seats=[...S.seats].sort((a,b)=>a[0]===b[0]?+a.slice(1)-+b.slice(1):a.localeCompare(b));
+  return{m:S.m,date:`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} (${WD[d.getDay()]})`,time:`${hm(sh.st)} – ${hm(sh.en)}`,theater:sh.t.name,hall:sh.t.hall,seats,ppl,total:S.adult*PRICE.adult+S.teen*PRICE.teen,no:String(Math.floor(1e11+Math.random()*9e11))}
+}
+function showConfirm(){
+  const b=draft();setStep('confirm');
+  $('#sheetHost').innerHTML=`<div class="sheet"><div class="cbox"><button class="icon x" onclick="$('#sheetHost').innerHTML='';setStep('seat')">✕</button>
+   <div>${ticketHTML(b)}</div>
+   <div><h3>예매 확인</h3><div class="lines">
+    <div class="l"><span>영화</span><b>${MOVIES[b.m].title}</b></div><div class="l"><span>일시</span><b>${b.date}<br>${b.time}</b></div><div class="l"><span>극장</span><b>${b.theater} · ${b.hall}</b></div><div class="l"><span>좌석</span><b>${b.seats.join(', ')}</b></div>
+    ${S.adult?`<div class="l"><span>일반 × ${S.adult}</span><b>${won(S.adult*PRICE.adult)}</b></div>`:''}${S.teen?`<div class="l"><span>청소년 × ${S.teen}</span><b>${won(S.teen*PRICE.teen)}</b></div>`:''}
+    <div class="l total"><span>총 결제 금액</span><b>${won(b.total)}</b></div></div>
+    <div class="notice">이 화면은 데모예요. 실제 결제나 좌석 예약은 이루어지지 않아요.</div>
+    <button class="btn primary" style="width:100%;justify-content:center;height:52px" id="doBook">모의 예매 확정</button></div></div></div>`;
+  $('#doBook').onclick=()=>{S.booking=b;showDone(true)};
+}
+function showDone(){
+  const b=S.booking;step='done';setStep('done');
+  $('#sheetHost').innerHTML=`<div class="sheet"><div class="cbox"><button class="icon x" onclick="closeBooking()">✕</button>
+   <div class="flipper"><div class="flip" id="flip" style="position:relative">${ticketHTML(b)}<div class="back"><div class="logo"><i></i>LUMEN</div></div></div></div>
+   <div><h3>모의 예매 완료</h3><div class="ok">✓ 예매가 완료되었어요</div><div class="done-title">${MOVIES[b.m].title}</div>
+    <div class="lines"><div class="l"><span>일시</span><b>${b.date} ${b.time.split(' ')[0]}</b></div><div class="l"><span>극장</span><b>${b.theater} · ${b.hall}</b></div><div class="l"><span>좌석</span><b>${b.seats.join(', ')}</b></div><div class="l"><span>인원</span><b>${b.ppl} · ${won(b.total)}</b></div><div class="l"><span>예매 번호</span><b>${b.no}</b></div></div>
+    <div style="display:flex;gap:10px;margin-top:26px"><button class="btn ghost" id="replay">↻ 티켓 다시 보기</button><button class="btn primary" style="flex:1;justify-content:center" onclick="closeBooking()">홈으로</button></div>
+    <div class="note" style="font-size:11px;color:var(--dim);margin-top:12px">상단의 ‘내 티켓’에서 다시 볼 수 있어요</div></div></div></div>`;
+  $('#replay').onclick=()=>{const f=$('#flip');f.style.animation='none';void f.offsetWidth;f.style.animation=''};
+}
+
+/* ================= KEYS / INIT ================= */
+document.addEventListener('keydown',e=>{
+  const booking=!$('#book').classList.contains('hidden');
+  if(e.key==='Escape'){if(!$('#detail').classList.contains('hidden'))closeDetail();else if(booking)$('#bBack').click()}
+  if(!booking&&$('#detail').classList.contains('hidden')){if(e.key==='ArrowRight')selectMovie(S.m+1);if(e.key==='ArrowLeft')selectMovie(S.m-1);if(e.key==='Enter')openDetail()}
+  if(booking&&step==='time'){if(e.key==='ArrowRight'||e.key==='ArrowDown')moveShow(1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')moveShow(-1);if(e.key==='Enter')$('#toSeat').click()}
+});
+addEventListener('resize',()=>renderHome());
+renderHome(true);
+</script>
+</body>
+</html>
